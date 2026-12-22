@@ -12,6 +12,7 @@ dist/                     the dashboard: exactly what gets installed, with no bu
 ├── ipmi-dashboard.js     the cards, the dashboard strategy that lays them out, and VERSION (the only version number)
 ├── ipmi-helpers.js       pure helpers: formatting, and working out a status
 └── server.svg            the drawing for a server without a picture
+brand/                    the icon (256 and 512 px), exported from docs/images/icon.svg; not part of what gets installed
 docs/                     every other page; docs/images/ has the logo, screenshots and icon.svg (the icon's source)
 scripts/                  install.sh and check.sh (what CI runs), and the release helpers
 tests/                    pytest for the files and release scripts; tests/frontend/ for the dashboard (node --test)

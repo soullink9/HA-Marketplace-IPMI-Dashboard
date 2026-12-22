@@ -3,6 +3,7 @@ rules. Reads the source."""
 
 from pathlib import Path
 import re
+import struct
 
 ROOT = Path(__file__).resolve().parents[1]
 DIST = ROOT / "dist"
@@ -50,6 +51,15 @@ def test_redraws_and_phones():
     assert "grid-template-columns: minmax(0, 1fr); }" in SCRIPT, ".grid's column can shrink"
     assert ".grid > *, .chart-card { min-width: 0; }" in SCRIPT, "grid items can shrink"
     assert "minmax(260px" not in SCRIPT.split(".apphead {")[0], "no fixed-width tiles inline"
+
+
+def test_brand_icon():
+    """The icon is there at both sizes, as a PNG small enough for Gitea Marketplace (512 KB)."""
+    for name, size in (("icon.png", 256), ("icon@2x.png", 512)):
+        data = (ROOT / "brand" / name).read_bytes()
+        assert data.startswith(b"\x89PNG\r\n\x1a\n"), f"{name} is a PNG"
+        assert struct.unpack(">II", data[16:24]) == (size, size), f"{name} is {size} x {size}"
+        assert len(data) <= 512 * 1024, name
 
 
 def test_docs():

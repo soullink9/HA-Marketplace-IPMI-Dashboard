@@ -16,7 +16,7 @@
  * what they are; the values come from the entities' states as usual.
  */
 
-const VERSION = "2026.12.21"; // the project's only version number: the release scripts read it here
+const VERSION = "2026.12.21.2"; // the project's only version number: the release scripts read it here
 const SERVER_PICTURE = new URL("./server.svg", import.meta.url).href; // next to this file, wherever it's installed
 const MODEL_TTL = 15000; // ms: how long a fetched model is used before asking again
 const HISTORY_TTL = 600000; // ms: trends and "today" are fetched again after 10 minutes

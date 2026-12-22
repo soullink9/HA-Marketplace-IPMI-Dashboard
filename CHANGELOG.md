@@ -1,5 +1,14 @@
 # Changelog
 
+## 2026.12.21.2
+
+- **Its own icon:** a server above two dashboard tiles, in the style of IPMI's (`brand/icon.png`). It's also the logo
+  at the top of the README. Nothing changes in how the dashboard works.
+
+### Repository
+
+- `docs/images/icon.svg` is the icon's source, and `tests/test_files.py` checks the PNGs' sizes.
+
 ## 2026.12.21
 
 Initial release. The Home Lab dashboard moves out of the [IPMI](https://github.com/soullink9/HA-Marketplace-IPMI)
