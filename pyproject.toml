@@ -1,0 +1,24 @@
+# Tooling settings only, for the release scripts and tests: Home Assistant gets just the files in dist/.
+
+[tool.ruff]
+line-length = 120
+target-version = "py314"
+
+[tool.ruff.lint]
+# pyflakes, pycodestyle, bugbear, import order, simplifications, comprehensions, and a docstring on everything
+select = ["F", "E", "W", "B", "I", "SIM", "C4", "D1"]
+ignore = [
+    "E501",  # the formatter sets line length; long strings and data rows are left whole
+    "B905",  # zip() without strict=
+    "SIM108",  # a plain if/else is often clearer than a long conditional expression
+]
+
+[tool.ruff.lint.isort]
+force-sort-within-sections = true  # Home Assistant's import style
+combine-as-imports = true
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*.py" = ["D1", "E402", "SIM117"]  # E402: test_release.py imports scripts/ after putting it on the path
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

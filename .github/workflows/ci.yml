@@ -1,0 +1,62 @@
+# Checks every push and pull request, weekly (to notice when something CI relies on breaks), and on demand: ruff, and
+# the tests and build (scripts/install.sh and scripts/check.sh, the same scripts Gitea runs). There's no hassfest: it
+# checks integrations, and this repository has none. Everything here can also be run locally; see CONTRIBUTING.md.
+name: CI
+
+on:
+  push:
+  pull_request:
+  schedule:
+    - cron: "0 6 * * 1"
+  workflow_dispatch:
+
+env:
+  # No telemetry from any tool a job runs (gh's opt-out, and DO_NOT_TRACK for the rest). Checked by test_release.py.
+  GH_TELEMETRY: "false"
+  DO_NOT_TRACK: "1"
+  # ...and no update checks: gh's for itself and its extensions, pip's for a newer pip
+  GH_NO_UPDATE_NOTIFIER: "1"
+  GH_NO_EXTENSION_UPDATE_NOTIFIER: "1"
+  PIP_DISABLE_PIP_VERSION_CHECK: "1"
+
+# Every step is bash (the same as on Gitea, where the runner would otherwise use sh).
+defaults:
+  run:
+    shell: bash
+
+permissions:
+  contents: read
+
+jobs:
+  lint:
+    name: Lint and format (ruff)
+    runs-on: ubuntu-latest
+    steps:
+      # Plain git, not actions/checkout: on pull requests to a public repository, checkout sends GitHub a report
+      # with no way to turn it off (see docs/Privacy.md).
+      - name: Get the code
+        run: |
+          git init -q . && git fetch -q --depth 1 "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY.git" "$GITHUB_SHA"
+          git checkout -q FETCH_HEAD
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.14"
+      - run: scripts/install.sh lint
+      - run: scripts/check.sh lint
+
+  tests:
+    name: Tests and the build
+    runs-on: ubuntu-latest
+    steps:
+      # Plain git, not actions/checkout: on pull requests to a public repository, checkout sends GitHub a report
+      # with no way to turn it off (see docs/Privacy.md).
+      - name: Get the code
+        run: |
+          git init -q . && git fetch -q --depth 1 "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY.git" "$GITHUB_SHA"
+          git checkout -q FETCH_HEAD
+      # Python only runs the release scripts and their tests; 3.14 is what Home Assistant 2026.11 uses
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.14"
+      - run: scripts/install.sh all
+      - run: scripts/check.sh tests

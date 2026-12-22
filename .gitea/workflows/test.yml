@@ -1,0 +1,63 @@
+# Runs every check on each push and pull request, on your own Gitea runner: lint, the tests, the frontend tests,
+# and building the release zip (scripts/install.sh and scripts/check.sh, the same scripts GitHub's CI runs).
+#
+# It uses no actions: actions/checkout, setup-python and the like are downloaded from GitHub, so a GitHub outage
+# would stop every run. Instead each job runs in a plain image from Docker Hub, pinned by digest, and gets the code
+# from Gitea with git. (The Marketplace's own checks come from GitHub, so they stay in .github/workflows/
+# and run on the GitHub copy.)
+#
+# Gitea only reads .gitea/workflows when it exists, so GitHub's workflows in .github/ never run here.
+name: Test
+
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+
+env:
+  # No telemetry from any tool a job runs (gh's opt-out, and DO_NOT_TRACK for the rest). Checked by test_release.py.
+  GH_TELEMETRY: "false"
+  DO_NOT_TRACK: "1"
+  # ...and no update checks: gh's for itself and its extensions, pip's for a newer pip
+  GH_NO_UPDATE_NOTIFIER: "1"
+  GH_NO_EXTENSION_UPDATE_NOTIFIER: "1"
+  PIP_DISABLE_PIP_VERSION_CHECK: "1"
+  # Gitea's address as the job containers can reach it, if that isn't its public address (ROOT_URL): for a runner
+  # next to Gitea, e.g. http://gitea-server:3000. Set it once as an Actions variable on your user or organisation.
+  GITEA_INTERNAL_URL: ${{ vars.GITEA_INTERNAL_URL }}
+
+# Gitea's runner uses sh inside containers unless told otherwise; the steps and scripts are written for bash.
+defaults:
+  run:
+    shell: bash
+
+# Read-only. Gitea versions without workflow permissions ignore this key: there, set the repository's default
+# Actions token to read-only (Settings → Actions), so this workflow can't write either way.
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    # Python only runs the release scripts and their tests; 3.14 is what Home Assistant 2026.11 uses
+    runs-on: ubuntu-latest
+    container:
+      image: python:3.14-trixie@sha256:66092eb6ee511638a8923191cfb9e508740ab7c40c2b38e34e00d3b890ff2947
+    steps:
+      - name: Get the code
+        env:
+          TOKEN: ${{ secrets.GITEA_TOKEN }}
+        run: |
+          git init -q .
+          auth=$(printf 'x-access-token:%s' "$TOKEN" | base64 -w0)
+          repo="${GITEA_INTERNAL_URL:-$GITHUB_SERVER_URL}/$GITHUB_REPOSITORY.git"
+          # the exact commit that started the run; its branch or pull request as a fallback
+          git -c http.extraHeader="Authorization: Basic $auth" fetch -q --depth 1 "$repo" "$GITHUB_SHA" ||
+            git -c http.extraHeader="Authorization: Basic $auth" fetch -q --depth 1 "$repo" "$GITHUB_REF"
+          git checkout -q FETCH_HEAD
+          git log -1 --format='Testing %h %s'
+
+      - name: Install what the checks need (PyPI, and Node from Debian)
+        run: scripts/install.sh all
+
+      - name: Lint, tests, frontend tests, and build ipmi-dashboard.zip
+        run: scripts/check.sh all

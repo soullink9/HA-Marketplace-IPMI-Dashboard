@@ -1,0 +1,45 @@
+name: Bug report
+description: Something on the Home Lab dashboard isn't working as it should.
+labels: [bug, dashboard]
+body:
+  - type: input
+    id: versions
+    attributes:
+      label: Versions
+      description: Home Assistant (Settings → About), the IPMI integration, and IPMI Dashboard (all shown in the Marketplace).
+      placeholder: Home Assistant 2026.12.2, IPMI 2026.12.21.2, IPMI Dashboard 2026.12.21
+    validations:
+      required: true
+  - type: input
+    id: browser
+    attributes:
+      label: Browser or app
+      placeholder: Firefox on Windows, or the Home Assistant app on Android
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what you expected
+      description: A screenshot helps. Cover anything private, such as names and addresses.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: How to make it happen
+      description: The steps, if you know them.
+  - type: dropdown
+    id: area
+    attributes:
+      label: Which part
+      options:
+        - Installing or adding the dashboard
+        - Overview
+        - A server's tab
+        - Applications (TrueNAS)
+        - Something else
+  - type: textarea
+    id: log
+    attributes:
+      label: Browser console
+      description: Errors from the browser's developer console (F12), if there are any. Remove anything private before pasting.
+      render: text
